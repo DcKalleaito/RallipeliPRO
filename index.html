@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Rallipeli Beta 1 by Eeli Noronen. Metsärallia, kisatila, betonistuntit, nitro, sade, autotalli ja PÖKÄLE-auto.">
+<meta name="theme-color" content="#b41414">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rallipeli Beta 1">
+<meta property="og:description" content="Tekijä Eeli Noronen. Metsärallia, kisatila, betonistuntit, nitro, sade, autotalli ja PÖKÄLE-auto.">
+<meta property="og:image" content="rallipeli-social-card.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rallipeli Beta 1">
+<meta name="twitter:description" content="Tekijä Eeli Noronen. Metsärallia, kisatila, betonistuntit, nitro, sade, autotalli ja PÖKÄLE-auto.">
+<meta name="twitter:image" content="rallipeli-social-card.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="favicon-180.png">
+<link rel="manifest" href="manifest.json">
+
+<title>Rallipeli</title>
+<!-- Rallipeli Beta 1 flat GitHub Pages build - no subfolders -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+<canvas id="gl"></canvas>
+<div id="hud"><div id="fps">fps: 60</div><div id="speed">0<small>km/h</small></div><div id="onlineList"></div><div id="raceHud">RACE</div></div>
+<div id="joy" class="ctrl layout-item"><div id="knob"></div></div>
+<div id="accel" class="ctrl btn layout-item">GAS</div>
+<div id="brake" class="ctrl btn layout-item">REV</div>
+<div id="drift" class="ctrl btn layout-item">DR</div>
+<div id="nitro" class="ctrl btn layout-item">N2O</div>
+<div id="lights" class="ctrl btn layout-item">◉</div>
+<div id="garageQuick" class="ctrl layout-item">CAR</div>
+<div id="gear" class="ctrl layout-item">⚙</div>
+<div id="settings" class="ctrl">
+  <div class="settingsHead"><div class="settingsTitle">SETTINGS</div><button id="setClose">X</button></div>
+  <div class="settingsBody">
+    <div class="settingsTabs">
+      <button class="tabBtn active" data-tab="game">GAME</button>
+      <button class="tabBtn" data-tab="visual">VISUAL</button>
+      <button class="tabBtn" data-tab="audio">AUDIO</button>
+      <button class="tabBtn" data-tab="car">CAR</button>
+      <button class="tabBtn" data-tab="share">SHARE</button>
+      <button class="tabBtn" data-tab="controls">CONTROLS</button>
+      <button class="tabBtn" data-tab="credits">CREDITS</button>
+    </div>
+    <div class="settingsPages">
+      <button id="panelClose" class="panelClose" aria-label="Sulje sivu">X</button>
+      <div class="tabPanel active" data-panel="game">
+        <div class="setrow"><span>MAP<span class="hint">forest road / concrete stunt arena</span></span><button id="mapBtn">FOREST</button></div>
+        <div class="setrow"><span>KIELI<span class="hint">Suomi / English</span></span><button id="languageBtn">SUOMI</button></div>
+        <div class="setrow"><span>WEATHER<span class="hint">dry, heavy rain, or fog</span></span><button id="weatherBtn">DRY</button></div>
+        <div class="setrow"><span>TIME<span class="hint">day, sunset, night</span></span><button id="timeBtn">DAY</button></div>
+        <div class="setrow"><span>RACE MODE<span class="hint">checkpoint route in forest</span></span><button id="raceBtn">OFF</button></div>
+        <div class="setrow"><span>RESET POS<span class="hint">instant recover if you fly too far</span></span><button id="resetPosBtn">RESET</button></div>
+      </div>
+      <div class="tabPanel" data-panel="visual">
+        <div class="setrow"><span>SHADOWS<span class="hint">object and car contact shadows</span></span><button id="shadowBtn">ON</button></div>
+        <div class="setrow"><span>UNLOCK FPS<span class="hint">removes 60fps limiter</span></span><button id="fpsBtn">OFF</button></div>
+        <div class="setrow"><span>FOV BOOST<span class="hint">0 means absolutely no speed zoom</span></span><span><input id="fovRange" type="range" min="0" max="100" value="0"><b id="fovValue">0</b></span></div>
+        <div class="setrow"><span>FX QUALITY<span class="hint">rain, mist, skid and shadow density</span></span><button id="qualityBtn">HIGH</button></div>
+        <div class="setrow"><span>CAMERA<span class="hint">chase, far, low or hood view</span></span><button id="cameraBtn">CHASE</button></div>
+      </div>
+      <div class="tabPanel" data-panel="audio">
+        <div class="setrow"><span>MENU MUSIC<span class="hint">main menu synth music on/off</span></span><button id="menuMusicBtn">ON</button></div>
+        <div class="setrow"><span>ENGINE AUDIO<span class="hint">local car audio fades out in menus</span></span><button disabled>ON</button></div>
+        <div class="setrow"><span>REMOTE CARS<span class="hint">near multiplayer cars have positional engine audio</span></span><button disabled>ON</button></div>
+      </div>
+      <div class="tabPanel" data-panel="car">
+        <div class="setrow"><span>GARAGE<span class="hint">open full 3D car selection</span></span><button id="garageOpenBtn">OPEN</button></div>
+        <div class="setrow"><span>CAR MODEL<span class="hint">selected in the garage</span></span><button id="carModelBtn">RALLY</button></div>
+        <div class="setrow"><span>GARAGE STATS<span class="hint">power / grip / mass / speed</span></span><div id="carStats">balanced rally car</div></div>
+        <div class="setrow"><span>CAR COLOR<span class="hint">or use paint dots in garage</span></span><button id="colorBtn">RED</button></div>
+        <div class="setrow"><span>DRIVE FEEL<span class="hint">grip, rally, drift, stunt</span></span><button id="feelBtn">RALLY</button></div>
+        <div class="setrow"><span>SUSPENSION<span class="hint">landing and ramp damping</span></span><button id="suspBtn">BALANCED</button></div>
+        <div class="setrow"><span>ASSIST<span class="hint">stability control</span></span><button id="assistBtn">ON</button></div>
+        <div class="setrow"><span>REPAIR CAR<span class="hint">remove visible crash damage</span></span><button id="repairBtn">RESET</button></div>
+      </div>
+
+      <div class="tabPanel" data-panel="share">
+        <div class="shareCard">
+          <div class="big">RALLIPELI</div>
+          <div>Tekijä: <b>Eeli Noronen</b></div>
+          <div class="muted">Jaa Rallipeli kaverille. Nappi avaa puhelimen oman jakoikkunan ja mukaan lähtee teksti ennen linkkiä.</div>
+          <a id="shareLink" href="#" target="_blank" rel="noopener">nykyinen sivun linkki</a>
+          <button id="shareCopyBtn">JAA LINKKI</button>
+          <div id="shareStatus"></div>
+          <div class="muted">Rallipeli Beta: metsä, kisatila, betonistuntit, sade, nitro, autotalli ja pökäle-auto.</div>
+        </div>
+      </div>
+      <div class="tabPanel" data-panel="controls">
+        <div class="setrow"><span>VIBRATION<span class="hint">impact haptics on supported phones</span></span><button id="vibBtn">ON</button></div>
+        <div class="setrow"><span>CONTROL THEME<span class="hint">modern, retro or rally button style</span></span><button id="controlThemeBtn">MODERN</button></div>
+        <div class="setrow"><span>CONTROL MAP<span class="hint">drag and resize buttons</span></span><button id="mapEditBtn">EDIT</button></div>
+      </div>
+      <div class="tabPanel" data-panel="credits">
+        <div class="shareCard">
+          <div class="big">RALLIPELI BETA 1</div>
+          <div>Tekijä: <b>Eeli Noronen</b></div>
+          <div class="muted">Metsäralli, betonistuntit, autotalli, moninpeli, sade, nitro ja pökäle-auto.</div>
+          <div class="muted">GitHub Pages + Supabase Realtime multiplayer.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="settingsFoot">GARAGE · SHARE · FULLSCREEN TABS</div>
+</div>
+<div id="garageOverlay" class="ctrl">
+  <div class="garageHead"><div><div class="garageTitle">GARAGE</div><div class="garageSub">pyöritä autoa sormella · vaihda auto · valitse väri</div></div><button id="garageClose">X</button></div>
+  <div class="garageScene">
+    <div class="garageBay" id="garageBay">
+      <div class="garageLights"></div>
+      <button id="garagePrev" class="garageArrow">‹</button><button id="garageNext" class="garageArrow">›</button>
+      <div class="garagePlatform"></div>
+      <div id="garageCar3d" class="garageCarWrap">
+        <div class="gPart gBody"></div><div class="gPart gNose"></div><div class="gPart gRear"></div><div class="gPart gCabin"></div><div class="gPart gStripe"></div><div class="gPart gSpoiler"></div>
+        <div class="gPart gWheel w1"></div><div class="gPart gWheel w2"></div><div class="gPart gWheel w3"></div><div class="gPart gWheel w4"></div>
+      </div>
+    </div>
+    <div class="garageInfo">
+      <div id="garageName" class="garageInfoName">RALLY</div>
+      <div id="garageDesc" class="garageInfoDesc">balanced gravel rally car</div>
+      <div class="statLine"><span>PWR</span><div class="statBar"><i id="statPower"></i></div></div>
+      <div class="statLine"><span>GRIP</span><div class="statBar"><i id="statGrip"></i></div></div>
+      <div class="statLine"><span>MASS</span><div class="statBar"><i id="statMass"></i></div></div>
+      <div class="statLine"><span>TOP</span><div class="statBar"><i id="statTop"></i></div></div>
+      <div class="garageInfoDesc">Paint</div>
+      <div id="garagePaints" class="garageColors"></div>
+    </div>
+  </div>
+  <div class="garageFoot"><button id="garageSelect">SELECT CAR</button><button id="garageRepair">REPAIR</button></div>
+</div>
+
+<div id="mainMenu" class="menuOverlay open">
+  <div class="menuPanel">
+    <div class="logoWrap">
+      <svg class="ralliLogo" viewBox="0 0 820 250" aria-label="Rallipeli logo">
+        <defs>
+          <linearGradient id="lgA" x1="0" x2="1"><stop offset="0" stop-color="#fff7b6"/><stop offset=".36" stop-color="#ffd33b"/><stop offset=".72" stop-color="#f16b25"/><stop offset="1" stop-color="#b41414"/></linearGradient>
+          <linearGradient id="lgB" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".92"/><stop offset=".52" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+          <filter id="logoShadow" x="-20%" y="-40%" width="140%" height="190%"><feDropShadow dx="0" dy="9" stdDeviation="2.7" flood-color="#000" flood-opacity=".92"/><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#ffcf42" flood-opacity=".18"/></filter>
+        </defs>
+        <path d="M42 190 C170 132 270 190 408 137 C548 82 648 118 774 54" fill="none" stroke="#120b06" stroke-width="42" stroke-linecap="round" opacity=".9"/>
+        <path d="M42 190 C170 132 270 190 408 137 C548 82 648 118 774 54" fill="none" stroke="#f7e5a4" stroke-width="9" stroke-linecap="round" stroke-dasharray="34 26" opacity=".95"/>
+        <g transform="translate(52 48) rotate(-7)">
+          <rect x="0" y="0" width="86" height="54" rx="5" fill="#111" stroke="#fff5d0" stroke-width="4"/>
+          <path d="M0 0h21v14H0zm42 0h22v14H42zm-21 14h21v14H21zm43 14h22v14H64zM0 28h21v14H0zm42 28h22v-14H42z" fill="#fff5d0" opacity=".95"/>
+        </g>
+        <text x="418" y="142" text-anchor="middle" font-size="108" fill="url(#lgA)" stroke="#241006" stroke-width="13" paint-order="stroke" filter="url(#logoShadow)" transform="skewX(-10)">RALLIPELI</text>
+        <text x="420" y="142" text-anchor="middle" font-size="108" fill="url(#lgB)" opacity=".7" transform="skewX(-10)">RALLIPELI</text>
+        <text x="424" y="184" text-anchor="middle" font-size="28" fill="#ffe7a0" stroke="#000" stroke-width="5" paint-order="stroke" letter-spacing="8">BETA 1</text>
+      </svg>
+      <div id="splashText" class="splashText">JOS JUOT ET AJA</div>
+    </div>
+    <div class="menuButtons">
+      <button id="menuFree" class="menuBtn">VAPAA AJO</button>
+      <button id="menuRace" class="menuBtn">KISATILA</button>
+      <button id="menuMulti" class="menuBtn">MONINPELI</button>
+      <button id="menuGarage" class="menuBtn">AUTOTALLI</button>
+      <button id="menuShare" class="menuBtn">JAA LINKKI</button>
+      <button id="menuSettings" class="menuBtn">ASETUKSET</button>
+    </div>
+  </div>
+  <div class="menuCopyright">© EELI NORONEN · RALLIPELI BETA</div>
+</div>
+<div id="pauseMenu" class="pauseOverlay">
+  <div class="pauseBox">
+    <div id="pauseTitle" class="pauseTitle">TAUKO</div>
+    <button id="pauseBack" class="pauseBtn">TAKAISIN</button>
+    <button id="pauseResetRace" class="pauseBtn">RESET RACE</button>
+    <button id="pauseSettings" class="pauseBtn">ASETUKSET</button>
+    <button id="pauseGarage" class="pauseBtn">GARAGE</button>
+    <button id="pauseMain" class="pauseBtn">PÄÄVALIKKO</button>
+  </div>
+</div>
+<div id="countdownOverlay">3</div>
+
+<div id="mapEditor">
+  <div class="mapbar"><button id="mapClose">X</button><div class="maptitle">CONTROL MAPPING</div><div id="resizeBox"><span>RESIZE SELECTED</span><input id="ctrlSizeRange" type="range" min="48" max="190" value="82"></div><button id="mapReset">RESET</button><button id="mapSave">SAVE</button></div>
+  <div id="selectedLabel">SELECT: NONE</div>
+</div>
+</div>
+<script src="multiplayer.js" defer></script>
+<script src="game.js" defer></script>
+</body>
+</html>
